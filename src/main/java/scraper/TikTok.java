@@ -149,6 +149,11 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
 
                     List<Map<String, String>> foundVideos = new Gson().fromJson(json, type);
 
+                    if (foundVideos.size() < 6) { // Check to ensure there is an acceptable amount of videos (6 videos appear per row on TikTok so 1 row minimum)
+                        Output.webhookPrint(service, "#" + chosenHashtag + " did not load enough media (" + foundVideos.size() + " videos). Skipping attempt...");
+                        return "skip";
+                    }
+
                     int duplicatesFound = 0;
                     // Add newly discovered videos
                     for (Map<String, String> video : foundVideos) {
@@ -324,6 +329,7 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                     service.fileDir = "./cache/" + service.name.toLowerCase() + "/temp.mp4";
                     Files.write(Path.of("cache", service.name.toLowerCase(), "temp.mp4"), videoResponse.body());
                     Output.print(service, "Successfully downloaded video from TikTok", Output.YELLOW, true);
+
 
                     return mediaUrl; // Finish
                 } else {

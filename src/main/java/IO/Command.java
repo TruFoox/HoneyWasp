@@ -150,8 +150,10 @@ public class Command extends Thread { // Handles terminal commands
                             line = reader.readLine("    >");
 
                             if (line.equalsIgnoreCase("y")) {
-                                if (Update.check()) {
-                                    Update.attemptUpdate();
+                                if (Update.check()) { // Check for update
+                                    if (!Update.attemptUpdate()) { // Attempt to download .jar
+                                        Output.print(null, "Update Failed!");
+                                    }
                                 } else {
                                     Output.print(null, "You are already on the latest version of HoneyWasp");
                                 }
