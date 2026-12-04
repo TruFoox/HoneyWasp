@@ -17,3 +17,5 @@ Container around video eg AI guy pointing up at content
 Ability to properly be ran inline in cmd for posting, scraping, or both a single time
 
 Only use proxies when scraping (Completely pointless when using the service's API)
+
+Add in-depth walkthrough and explanation of the more complex config settings like generate_twitter_container to README

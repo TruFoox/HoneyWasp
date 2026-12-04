@@ -291,15 +291,16 @@ Below you can find documentation on every configuration option
 
 
 ### General Settings
-| Key                 | Description                                                                                                                                                                                         |
-|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `discord_bot_token` | Your bot's token for logging in to Discord (Optional, set to `""` to disable)                                                                                                                       |
-| `webhook_url`       | Discord webhook URL for notifications (Optional, does not require `discord_bot_token`)                                                                                                              |
-| `scrape_tiktok`     | Enables scraping TikTok for videos instead of scraping subreddits (Requires either [Chrome](https://www.google.com/chrome/) or [Edge](https://explore.microsoft.com/en-us/edge/download) installed) |
-| `ping_on_error`     | Allows the bot to ping the user when an error occurs that requires the user's attention (Requires `webhook_url`)                                                                                    |
-| `proxies`           | Enables use of proxies from `proxies.txt` (Do not enable if you do not know what this is)                                                                                                           |
-| `restart`           | An EXPERIMENTAL setting to enable bot to automatically restart bot on crash (`true` or `false`)                                                                                                     |
-| `debug_mode`        | Enables verbose logging (`true` or `false`)                                                                                                                                                         |
+| Key                          | Description                                                                                                                                                                                                                                  |
+|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `discord_bot_token`          | Your bot's token for logging in to Discord (Optional, set to `""` to disable)                                                                                                                                                                |
+| `webhook_url`                | Discord webhook URL for notifications (Optional, does not require `discord_bot_token`)                                                                                                                                                       |
+| `scrape_tiktok`              | Enables scraping TikTok for videos instead of scraping subreddits (Requires either [Chrome](https://www.google.com/chrome/) or [Edge](https://explore.microsoft.com/en-us/edge/download) installed)                                          |
+| `generate_twitter_container` | Generates a fake twitter post (with verified checkmark & caption) as a container around the media before posting, which appears to have been posted by your account. This can be used to bypass quality/originality checks (NOT RECOMMENDED) |
+| `ping_on_error`              | Allows the bot to ping the user when an error occurs that requires the user's attention (Requires `webhook_url`)                                                                                                                             |
+| `proxies`                    | Enables use of proxies from `proxies.txt` (Do not enable if you do not know what this is)                                                                                                                                                    |
+| `restart`                    | An EXPERIMENTAL setting to enable bot to automatically restart bot on crash (`true` or `false`)                                                                                                                                              |
+| `debug_mode`                 | Enables verbose logging (`true` or `false`)                                                                                                                                                                                                  |
 
 ### Instagram Settings
 | Key                              | Description                                                                                                                                                 |
@@ -319,7 +320,7 @@ Below you can find documentation on every configuration option
 | `use_post_caption`               | Whether to use scraped post's title as the caption (`autopost_mode: true` only,`true` or `false`)                                                           |
 | `caption_blacklist`              | Words that, if found, trigger the bot to use `caption` instead of scraped post's (`autopost_mode: true` & `use_post_caption: true` only)                    |
 | `caption`                        | Default post caption                                                                                                                                        |
-| `hashtags`                       | Hashtags appended to post after caption                                                                                                                     |
+| `description`                    | Hashtags to be appended to post after caption (Seperated by several lines from caption)                                                                     |
 
 ### YouTube Settings
 | Key                              | Description                                                                                                                                    |
@@ -340,7 +341,7 @@ Below you can find documentation on every configuration option
 | `use_post_caption`               | Whether to use scraped post's title as the caption (`autopost_mode: true` only, `true` or `false`)                                             |
 | `caption_blacklist`              | Words that, if found, trigger the bot to use default caption instead of scraped post's (`autopost_mode: true` & `use_post_caption: true` only) |
 | `caption`                        | Default post title                                                                                                                             |
-| `hashtags`                       | Post description                                                                                                                               |
+| `description`                    | Post description                                                                                                                               |
 
 ### TikTok Settings
 | Key                              | Description                                                                                                                                    |
@@ -361,7 +362,7 @@ Below you can find documentation on every configuration option
 | `use_post_caption`               | Whether to use scraped post's title as the caption (`autopost_mode: true` only, `true` or `false`)                                             |
 | `caption_blacklist`              | Words that, if found, trigger the bot to use default caption instead of scraped post's (`autopost_mode: true` & `use_post_caption: true` only) |
 | `caption`                        | Default post title                                                                                                                             |
-| `hashtags`                       | Post description                                                                                                                               |
+| `description`                    | Post description                                                                                                                               |
 
 
 ## Starting and Interacting with the bot
@@ -380,8 +381,11 @@ Both the console and Discord use identical command formatting, though some comma
 - `/clear [SERVICE/ALL]` - Clear the automatic media cache for the specified service (Cache is used to prevent duplicate posts when posting from Reddit)
 - `/stop [SERVICE/ALL]` - Stop the bot on the specified service
 - `/quit` - Exits HoneyWasp entirely
+- `/refresh` - Refresh the config values in memory to match the current config file
+
+The following commands are only supported on either Discord or directly in the console, not both:
 - `/status [SERVICE/ALL]` - **(DISCORD ONLY)** Gets whether the specified service is running or not
-- `/help` - **(CONSOLE ONLY)** Displays a list of all commands
+- `/update` - **(CONSOLE ONLY)** Update HoneyWasp to the latest version, if there is a newer version
 
 # Help
 
