@@ -40,170 +40,160 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
 
         try {
             if (usableTikTokVideos.isEmpty()) {
-                Playwright playwright;
-
+                Playwright playwright = null;
+                Process chrome = null;
+                Browser browser = null;
+                Page page = null;
                 try {
                     playwright = Playwright.create();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    throw e;
-                }
-
-                Process chrome;
-                try {
-                    if (chromium_path == null) { // Run if path isnt known
-                        chromium_path = getChromiumPath();
-                        if (chromium_path.isBlank()) {throw new Exception("You dont have Edge or Chrome installed");}
-
-                        Output.debugPrint(service, "Chromium path: " + chromium_path);
-                    }
-
-                    chrome = new ProcessBuilder(chromium_path, // Open chrome such that i can remotely control it with playwright
-                        "--remote-debugging-port=9222",
-                        "--user-data-dir=" + Paths.get("cache/tiktok-scraper-data").toAbsolutePath(), // Tiktok NEEDS user data
-                        "--no-first-run",
-                        "--no-default-browser-check",
-                        "https://www.tiktok.com/tag/" + chosenHashtag
-                    ).start();
-                } catch (Exception e) {
-                    Output.webhookPrint(service, "[LOG]Failed to open chrome" +
-                            "\n\tReason: " + e.getMessage(), Output.RED);
-
-                    chromium_path = null; // Force it to attempt to relocate chrome next time
-
-                    return "fail";
-                }
-
-                // For god knows what reason this much simpler implementation stopped working overnight
-                /*Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false)); // I currently have this set to use chromium
-
-                Page page = browser.newPage();
-                page.navigate("https://www.tiktok.com/tag/memes");*/
-
-                Page page;
-                Browser browser = null;
-                try {
-
-                    for (int i = 0; i < 30; i++) {
-                        try {
-                            if (!chrome.isAlive()) {
-                                Output.webhookPrint(service, "Chrome exited with code: " + chrome.exitValue(), Output.RED);
-                                return "fail";
+                    try {
+                        if (chromium_path == null) { // Run if path isnt known
+                            chromium_path = getChromiumPath();
+                            if (chromium_path.isBlank()) {
+                                throw new Exception("You dont have Edge or Chrome installed");
                             }
 
-                            browser = playwright.chromium().connectOverCDP("http://127.0.0.1:9222");
-                            break;
-
-                        } catch (Exception _) {
-                            Thread.sleep(1000);
+                            Output.debugPrint(service, "Chromium path: " + chromium_path);
                         }
-                    }
 
-                    if (browser == null) {
-                        Output.webhookPrint(service, "[LOG]Chrome failed to open in time");
+                        chrome = new ProcessBuilder(chromium_path, // Open chrome such that i can remotely control it with playwright (The bundled browsers seem to be flagged easily by tiktok, probably because it's stripped down)
+                                "--remote-debugging-port=9222",
+                                "--user-data-dir=" + Paths.get("cache/tiktok-scraper-data").toAbsolutePath(), // Tiktok NEEDS user data
+                                "--no-first-run",
+                                "--no-default-browser-check",
+                                "https://www.tiktok.com/tag/" + chosenHashtag
+                        ).start();
+                    } catch (Exception e) {
+                        Output.webhookPrint(service, "[LOG]Failed to open chrome" +
+                                "\n\tReason: " + e.getMessage(), Output.RED);
+
+                        chromium_path = null; // Force it to attempt to relocate chrome next time
+
                         return "fail";
                     }
 
-                    page = browser.contexts().get(0).pages().get(0);
-                    page.waitForTimeout(5000);
-                } catch (Exception e) {
-                    Output.webhookPrint(service, "[LOG]Failed to manage chrome" +
-                            "\n\tReason: " + e.getMessage(), Output.RED);
-                    return "fail";
-                }
+                    try {
 
-                // Wait up to 15 seconds for at least one video link to appear
-                try {
-                    page.locator("a[href*='/video/']").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(15000));
-                } catch (PlaywrightException e) {
-                    if (page.getByText("Couldn't find this hashtag").isVisible()) {
-                        Output.webhookPrint(service, "The TikTok hashtag #" + chosenHashtag + " doesnt exist. Remove it from your config. Quitting...", Output.RED);
-
-                        return "fatal";
-                    } else {
-                        Output.webhookPrint(service, "TikTok page loaded, but no videos appeared. Skipping this attempt...", Output.RED);
-
-                        browser.close();
-                        playwright.close();
-                        chrome.destroy();
-
-                        return "skip";
-                    }
-                }
-
-                while (usableTikTokVideos.isEmpty()) { // Keep scrolling down until we find something new
-
-                    // Extract all currently loaded video URLs and captions. Gonna be real this json is AI generated
-                    String json = (String) page.locator("a[href]").evaluateAll("""
-                        elements => JSON.stringify(
-                            elements
-                                .map(a => ({
-                                    url: a.href,
-                                    text: a.innerText.trim().slice(0, 100)
-                                }))
-                                .filter(x => x.url.includes('/video/'))
-                        )
-                        """);
-
-                    Type type = new TypeToken<List<Map<String, String>>>() {}.getType();
-
-                    List<Map<String, String>> foundVideos = new Gson().fromJson(json, type);
-
-                    if (foundVideos.size() < 6) { // Check to ensure there is an acceptable amount of videos (6 videos appear per row on TikTok so 1 row minimum)
-                        Output.webhookPrint(service, "#" + chosenHashtag + " did not load enough media (" + foundVideos.size() + " videos). Skipping attempt...");
-                        return "skip";
-                    }
-
-                    int duplicatesFound = 0;
-                    // Add newly discovered videos
-                    for (Map<String, String> video : foundVideos) {
-                        String videoURL = video.get("url");
-
-                        if (videoURL == null || !collectedURLs.add(videoURL)) {
-                            continue;
-                        }
-
-                        allVideos.add(video);
-
-                        boolean throwOutThisPost = false;
-
-                        // Ensure post is not duplicate
-                        if (!service.DUPLICATES_ALLOWED) {
-                            long currentTime = System.currentTimeMillis();
-                            long expirationTime = service.HOURS_BEFORE_DUPLICATES_REMOVED * 3600000L;
-                            for (String[] row : service.usedURLs) {
-                                if (row[0].equalsIgnoreCase(videoURL)) {
-                                    long savedTime = Long.parseLong(row[1]);
-                                    if (service.HOURS_BEFORE_DUPLICATES_REMOVED == 0 || savedTime == 0 || savedTime + expirationTime > currentTime) {
-                                        throwOutThisPost = true;
-                                        duplicatesFound++;
-                                        break;
-                                    }
+                        for (int i = 0; i < 30; i++) {
+                            try {
+                                if (!chrome.isAlive()) {
+                                    Output.webhookPrint(service, "[LOG]Chrome exited with code: " + chrome.exitValue(), Output.RED);
+                                    return "fail";
                                 }
+
+                                browser = playwright.chromium().connectOverCDP("http://127.0.0.1:9222");
+                                break;
+
+                            } catch (Exception _) {
+                                Thread.sleep(1000);
                             }
                         }
 
-                        if (!throwOutThisPost) {
-                            usableTikTokVideos.add(video);
+                        if (browser == null) {
+                            Output.webhookPrint(service, "[LOG]Chrome failed to open in time");
+                            return "fail";
+                        }
+
+                        page = browser.contexts().get(0).pages().get(0);
+                        page.waitForTimeout(5000);
+                    } catch (Exception e) {
+                        Output.webhookPrint(service, "[LOG]Failed to manage chrome" +
+                                "\n\tReason: " + e.getMessage(), Output.RED);
+                        return "fail";
+                    }
+
+                    // Wait up to 15 seconds for at least one video link to appear
+                    try {
+                        page.locator("a[href*='/video/']").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(15000));
+                    } catch (PlaywrightException e) {
+                        if (page.getByText("Couldn't find this hashtag").isVisible()) {
+                            Output.webhookPrint(service, "The TikTok hashtag #" + chosenHashtag + " doesnt exist. Remove it from your config. Quitting...", Output.RED);
+
+                            return "fatal";
+                        } else {
+                            Output.webhookPrint(service, "[LOG]TikTok page loaded, but no videos appeared. Skipping this attempt...", Output.RED);
+
+                            return "skip";
                         }
                     }
 
-                    Output.debugPrint(service, "Videos collected: " + usableTikTokVideos.size() + " (" + duplicatesFound + " duplicates ignored)");
+                    while (usableTikTokVideos.isEmpty()) { // Keep scrolling down until we find something new
+
+                        // Extract all currently loaded video URLs and captions. Gonna be real this json is AI generated
+                        String json = (String) page.locator("a[href]").evaluateAll("""
+                                elements => JSON.stringify(
+                                    elements
+                                        .map(a => ({
+                                            url: a.href,
+                                            text: a.innerText.trim().slice(0, 100)
+                                        }))
+                                        .filter(x => x.url.includes('/video/'))
+                                )
+                                """);
+
+                        Type type = new TypeToken<List<Map<String, String>>>() {
+                        }.getType();
+
+                        List<Map<String, String>> foundVideos = new Gson().fromJson(json, type);
+
+                        if (foundVideos.size() < 6) { // Check to ensure there is an acceptable amount of videos (6 videos appear per row on TikTok so 1 row minimum)
+                            Output.webhookPrint(service, "[LOG]#" + chosenHashtag + " did not load enough media (" + foundVideos.size() + " videos). Skipping attempt...", Output.RED);
+                            return "skip";
+                        }
+
+                        int duplicatesFound = 0;
+                        // Add newly discovered videos
+                        for (Map<String, String> video : foundVideos) {
+                            String videoURL = video.get("url");
+
+                            if (videoURL == null || !collectedURLs.add(videoURL)) {
+                                continue;
+                            }
+
+                            allVideos.add(video);
+
+                            boolean throwOutThisPost = false;
+
+                            // Ensure post is not duplicate
+                            if (!service.DUPLICATES_ALLOWED) {
+                                long currentTime = System.currentTimeMillis();
+                                long expirationTime = service.HOURS_BEFORE_DUPLICATES_REMOVED * 3600000L;
+                                for (String[] row : service.usedURLs) {
+                                    if (row[0].equalsIgnoreCase(videoURL)) {
+                                        long savedTime = Long.parseLong(row[1]);
+                                        if (service.HOURS_BEFORE_DUPLICATES_REMOVED == 0 || savedTime == 0 || savedTime + expirationTime > currentTime) {
+                                            throwOutThisPost = true;
+                                            duplicatesFound++;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (!throwOutThisPost) {
+                                usableTikTokVideos.add(video);
+                            }
+                        }
+
+                        Output.debugPrint(service, "Videos collected: " + usableTikTokVideos.size() + " (" + duplicatesFound + " duplicates ignored)");
 
 
-                    // Scroll to the bottom
-                    page.evaluate("window.scrollBy(0, window.innerHeight)");
+                        // Scroll to the bottom
+                        page.evaluate("window.scrollBy(0, window.innerHeight)");
 
-                    // Give TikTok time to load more videos
-                    page.waitForTimeout(4000);
+                        // Give TikTok time to load more videos
+                        page.waitForTimeout(4000);
+                    }
+
+                    Output.debugPrint(service, "Finished collecting " + usableTikTokVideos.size() + " videos.");
+
+                } finally { // Close browser when finished irregardless of why it finished
+                    // Close if it exists, ignore it if it doesn't
+                    try {page.close();} catch (Exception _) {} // Close tab
+                    try {browser.close();} catch (Exception _) {} // Close browser
+                    try {playwright.close();} catch (Exception _) {} // Stop playwright
+                    try {chrome.destroy();} catch (Exception _) {} // If for some reason it's still running, again force browser to close
                 }
-
-                Output.debugPrint(service, "Finished collecting " + usableTikTokVideos.size() + " videos.");
-
-                browser.close();
-                playwright.close();
-                chrome.destroy();
-
             }
 
             if (usableTikTokVideos.isEmpty()) { // All collected videos have already been used, clear the collection so the next fetch recollects videos.
@@ -285,7 +275,7 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                 Matcher matcher = Pattern.compile("\"playAddr\":\"(.*?)\"").matcher(responseBody); // Matcher is apparently an easy way to fetch part of the data
 
                 if (responseBody.contains("RPCError")) { // Just a common error ive seen
-                    Output.webhookPrint(service, "TikTok encountered an RPC error while retrieving the video data. Retrying...");
+                    Output.webhookPrint(service, "[LOG]TikTok encountered an RPC error while retrieving the video data. Retrying...");
 
                     service.countAttempts++;
                     continue;
