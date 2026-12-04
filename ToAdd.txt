@@ -2,7 +2,7 @@ Twitter
 
 Remote config handling - Kinda solved by local Webui + Tailscale?
 
-Multiple instances
+Multiple instances of a service
 
 Make http case handling eg meme-api more polymorphic w/ handling for 4xx 5xx errors separately, even if specific handling unset
 
@@ -10,9 +10,9 @@ Combine publish() and upload() - why are they separate anyway?
 
 Alerts for Instagram/TikTok token about to expire
 
-Low-ram mode: Forces FFMpeg to only do 1 service at a time and prob some other shit
+Low-ram mode? Already processes services sequentially but maybe look for things to cut
 
-Container around video eg AI guy pointing up at content
+Container around video eg guy pointing up at content
 
 Ability to properly be ran inline in cmd for posting, scraping, or both a single time
 

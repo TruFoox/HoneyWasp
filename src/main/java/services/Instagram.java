@@ -122,10 +122,8 @@ public class Instagram extends Services {
                 Output.webhookPrint(this, "[LOG]Upload step failed! Trying again, and marking this URL as invalid... HTTP code: " + HTTPSend.HTTPCode.get() +
                         "\n\tError message: " + response, Output.RED);
 
-                if (!VIDEO_MODE) {
-                    // Blacklist image URL permanently, as it is likely corrupted
-                    Cache.writeCache(postURL, this, true);
-                }
+                // Blacklist image URL permanently, as it is likely corrupted
+                Cache.writeCache(postURL, this, true);
             }
 
             Sleep.milliseconds(this, 1000);
@@ -203,10 +201,8 @@ public class Instagram extends Services {
                 Output.webhookPrint(this, "[LOG]Publish step failed! Trying again, and marking this URL as invalid... HTTP code:" + HTTPSend.HTTPCode.get() +
                         "\n\tError message: " + response, Output.RED);
 
-                if (!VIDEO_MODE) {
-                    // Blacklist image URL permanently, as it is likely corrupted
-                    Cache.writeCache(postURL, this, true);
-                }
+                // Blacklist image URL permanently, as it is likely corrupted
+                Cache.writeCache(postURL, this, true);
             }
             return 0;
         }

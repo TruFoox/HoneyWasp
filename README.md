@@ -2,9 +2,9 @@
   <a href="https://github.com/TruFoox/HoneyWasp">
     <img src="https://i.postimg.cc/Nj0gNW45/IMG-1599.png" alt="HoneyWasp Logo" width="200" height="200" /> 
   </a>
-  <br /><br />
-  <strong>HoneyWasp</strong>
-  <br /><br />
+  <br />
+  <strong style="font-size: 25px;">HoneyWasp</strong>
+  <br />
   A Java-based bot for automating uploads to various social media services
   <br /><br />
   <a href="https://github.com/TruFoox/HoneyWasp/issues/new">Report Bug</a> · 
@@ -438,9 +438,9 @@ If you have suggestions, feel free to [open an issue](https://github.com/TruFoox
 
 * **[JDA](https://github.com/DV8FromTheWorld/JDA)** - Java Discord API used to communicate with Discord
 * **[Discord Webhooks](https://github.com/MinnDevelopment/Discord-Webhooks)** - For sending messages via Discord webhooks
-* **[org.json](https://github.com/stleary/JSON-java)** - JSON library used for API calls
+* **[org.json](https://github.com/stleary/JSON-java)** - JSON library used for general JSON handling
 * **[Jackson](https://github.com/FasterXML/jackson-databind)** - Used for config handling
-* **[0x0](https://0x0.st)** - Used to temporarily store videos for the bot to then send the URL to Instagram
+* **[0x0](https://0x0.st)** - Used to temporarily store media for upload to Instagram when `auto_post_mode` disabled
 * **[JLine](https://github.com/jline/jline3)** - Used to allow command inputs directly into the console
-* **[Playwright](https://github.com/microsoft/playwright-java)** - Used to interface with chrome over CDP for scraping TikTok when 
-* **[MemeAPI](https://github.com/D3vd/Meme_Api)** - Used to scrape Reddit, so it doesnt need to be done on-device like TikTok
+* **[Playwright](https://github.com/microsoft/playwright-java)** - Used to interface with browser over CDP for scraping TikTok 
+* **[MemeAPI](https://github.com/D3vd/Meme_Api)** - Used to scrape Reddit, so it doesn't need to be done on-device, unlike TikTok
