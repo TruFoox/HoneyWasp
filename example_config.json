@@ -4,6 +4,9 @@
   "General_Settings" : {
     "discord_bot_token" : "2M1DEz2MAET3NT5zIMMNOMkAwT.UYGOtF.TpQw7ZDSnHOLRiFMZ7y6_gQvOEDZWo0F2Ljdxc",
     "webhook_url": "https://discord.com/api/webhooks/1301837897882123134/NUoPEicoTI0QoaxirYcWPUJIECWsOtBBGt_b9P2xHWrhaE7Z2jNozINM6IkF13zAKm1S",
+    "account_name" : "HoneyWasp",
+    "scrape_tiktok" : true,
+    "generate_twitter_container" : false,
     "ping_on_error" : true,
     "proxies_enabled" : false,
     "restart" : false,
@@ -16,16 +19,16 @@
     "video_mode" : false,
     "minutes_between_posts" : 45,
     "attempts_before_timeout" : 50,
-    "subreddits" : [ "memes", "meme", "comedyheaven", "AnimalMemes" ],
+    "media_sources" : [ "memes", "meme", "comedyheaven", "AnimalMemes" ],
     "blacklist": ["politic", "democrat", "republican", "liberal", "conservative", "trump", "biden", "r/"],
     "duplicates_allowed" : false,
     "nsfw_allowed" : false,
-    "use_reddit_caption" : false,
+    "use_post_caption" : false,
     "caption_blacklist": ["Fuck", "Shit", "Ass", "Bitch"],
     "hours_before_duplicate_removed" : 168,
     "audio_enabled" : false,
     "caption" : "Enjoy this meme? Follow for MEMES EVERY 45 MINUTES",
-    "hashtags" : "#meme #memes #funny #dankmemes #memesdaily #funnymemes #lol #humor #follow #dank #love #like #memepage #comedy #instagram #dankmeme #tiktok #anime #lmao #dailymemes #edgymemes #fun #ol #offensivememes #memestagram #bhfyp #funnymeme #instagood #shitpost #memer"
+    "description" : "#meme #memes #funny #dankmemes #memesdaily #funnymemes #lol #humor #follow #dank #love #like #memepage #comedy #instagram #dankmeme #tiktok #anime #lmao #dailymemes #edgymemes #fun #ol #offensivememes #memestagram #bhfyp #funnymeme #instagood #shitpost #memer"
   },
   "Youtube_Settings" : {
     "refresh_token" : "1//raJFPmWaS9hogpEwIgtMCRL264q4GjLAIYTiyyOx6l6I-YMP_MaLDdPbN7-h0wYAAzLj8TXFNA2taEymvUBJ6RPA0aGXw1KhFgZl",
@@ -35,16 +38,16 @@
     "auto_post_mode" : true,
     "minutes_between_posts" : 140,
     "attempts_before_timeout" : 50,
-    "subreddits" : [ "memes", "meme", "comedyheaven", "AnimalMemes" ],
+    "media_sources" : [ "memes", "meme", "comedyheaven", "AnimalMemes" ],
     "blacklist": ["politic", "democrat", "republican", "liberal", "conservative", "trump", "biden", "r/"],
     "duplicates_allowed" : false
     "nsfw_allowed" : false,
-    "use_reddit_caption" : false,
+    "use_post_caption" : false,
     "caption_blacklist": ["Fuck", "Shit", "Ass", "Bitch"],
     "hours_before_duplicate_removed" : 168,
     "audio_enabled" : true,
     "caption" : "Enjoy this meme? Follow for MEMES EVERY DAY",
-    "hashtags" : "#youtubememes #memes #meme #funnymemes #memefollow #favoritememes #memerevolution #lastmeme #justmemes #memedinner #mostrecentmemes #memescholar #memewar #memeaddicts #drunkpeoplememes #skatememes #rapmemes #memechef #partymemes #hiphopmemes #dankmemes #morale #youtube #spanishmemes #policememes #girlmemes #kanyewestmemes #artistmeme #prememe #mememedication"
+    "description" : "#youtubememes #memes #meme #funnymemes #memefollow #favoritememes #memerevolution #lastmeme #justmemes #memedinner #mostrecentmemes #memescholar #memewar #memeaddicts #drunkpeoplememes #skatememes #rapmemes #memechef #partymemes #hiphopmemes #dankmemes #morale #youtube #spanishmemes #policememes #girlmemes #kanyewestmemes #artistmeme #prememe #mememedication"
   },
   "Tiktok_Settings" : {
     "refresh_token" : "rft.vaFdpKpgY6DRsTnNihlBUlauR4BpweJPl8ZgHC7evmLWwimNFyAabXFNANzQ!6427.u1",
@@ -54,15 +57,15 @@
     "auto_post_mode" : true,
     "minutes_between_posts" : 60,
     "attempts_before_timeout" : 50,
-    "subreddits" : [ "memes", "meme", "comedyheaven", "AnimalMemes" ],
+    "media_sources" : [ "memes", "meme", "comedyheaven", "AnimalMemes" ],
     "blacklist": ["politic", "democrat", "republican", "liberal", "conservative", "trump", "biden", "r/"],
     "duplicates_allowed" : false
     "nsfw_allowed" : false,
-    "use_reddit_caption" : false,
+    "use_post_caption" : false,
     "caption_blacklist": ["Fuck", "Shit", "Ass", "Bitch"],
     "hours_before_duplicate_removed" : 168,
     "audio_enabled" : true,
     "caption" : "Enjoy this meme? Follow for MEMES EVERY DAY",
-    "hashtags" : "#memes #meme"
+    "description" : "#memes #meme"
   }
 }

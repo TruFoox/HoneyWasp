@@ -78,20 +78,20 @@ Once you are finished setting up the bot, you can launch it by opening Launch.ba
 
 Help regarding the config can be [found here](#the-config), and more information on how to interact with the bot can be [found here](#starting-and-interacting-with-the-bot). If you are having issues with Windows defender wrongly flagging the bot as malicious, [you can find a fix here](#windows-defender-note).
 
-## Discord Bot Setup
+## Discord Setup
+Reminder: HoneyWasp works without Discord at all, and you are free to skip ahead to the service setups ([Instagram Setup](#instagram-setup), [YouTube Setup](#youtube-setup), or [TikTok Setup](#tiktok-setup))
 
 There are two methods for using HoneyWasp with Discord:
 1. Webhook (Allows remote viewing of console output & logging)
 2. Discord bot (Allows remote command usage)
 
-HoneyWasp works best when you do both at the same time but a Webhook is recommended at the bare minimum.
-Either way the bot works perfectly fine without Discord at all and you are free to skip ahead to the service setups.
+HoneyWasp works best when you do both at the same time but a Webhook is recommended at the bare minimum for remote viewing of console outputs.
 ### Prerequisites
 
 - A Discord account
 - A Discord server (with permission to add bots)
 
-### Recommended: Get Webhook URL
+### How To: Get Webhook URL
 
 1. Open the Discord server where you want the bot to send messages. **You must have admin privileges**
     - It's recommended you create a separate Discord server specifically for private bots like this.
@@ -101,6 +101,8 @@ Either way the bot works perfectly fine without Discord at all and you are free 
 4. Select the channel you want the bot to post in.
 5. Click **Copy Webhook URL**.
 6. Paste the URL into `webhook_url` under `[General_Settings]`
+
+### How To: Set Up Discord Bot
 
 ### Step 1: Create Your Application
 
@@ -291,16 +293,17 @@ Below you can find documentation on every configuration option
 
 
 ### General Settings
-| Key                          | Description                                                                                                                                                                                                                                  |
-|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `discord_bot_token`          | Your bot's token for logging in to Discord (Optional, set to `""` to disable)                                                                                                                                                                |
-| `webhook_url`                | Discord webhook URL for notifications (Optional, does not require `discord_bot_token`)                                                                                                                                                       |
-| `scrape_tiktok`              | Enables scraping TikTok for videos instead of scraping subreddits (Requires either [Chrome](https://www.google.com/chrome/) or [Edge](https://explore.microsoft.com/en-us/edge/download) installed)                                          |
-| `generate_twitter_container` | Generates a fake twitter post (with verified checkmark & caption) as a container around the media before posting, which appears to have been posted by your account. This can be used to bypass quality/originality checks (NOT RECOMMENDED) |
-| `ping_on_error`              | Allows the bot to ping the user when an error occurs that requires the user's attention (Requires `webhook_url`)                                                                                                                             |
-| `proxies`                    | Enables use of proxies from `proxies.txt` (Do not enable if you do not know what this is)                                                                                                                                                    |
-| `restart`                    | An EXPERIMENTAL setting to enable bot to automatically restart bot on crash (`true` or `false`)                                                                                                                                              |
-| `debug_mode`                 | Enables verbose logging (`true` or `false`)                                                                                                                                                                                                  |
+| Key                          | Description                                                                                                                                                                                                                                                                              |
+|------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `discord_bot_token`          | Your bot's token for logging in to Discord (Optional, set to `""` to disable)                                                                                                                                                                                                            |
+| `webhook_url`                | Discord webhook URL for notifications (Optional, does not require `discord_bot_token`)                                                                                                                                                                                                   |
+| `account_name`               | The name of your social media account shown on the generated twitter container around media (`generate_twitter_container: true` only)                                                                                                                                                    |
+| `scrape_tiktok`              | Enables scraping TikTok for videos instead of scraping subreddits (Requires either [Chrome](https://www.google.com/chrome/) or [Edge](https://explore.microsoft.com/en-us/edge/download) installed)                                                                                      |
+| `generate_twitter_container` | Generates a fake twitter post (with verified checkmark & caption) as a container around the media before posting, which appears to have been posted by your account (NOT RECOMMENDED, `true` or `false`, requires `account_name` & an image of your profile picture in `/assets` folder) |
+| `ping_on_error`              | Allows the bot to ping the user when an error occurs that requires the user's attention (Requires `webhook_url`)                                                                                                                                                                         |
+| `proxies`                    | Enables use of proxies from `proxies.txt` (Do not enable if you do not know what this is)                                                                                                                                                                                                |
+| `restart`                    | An EXPERIMENTAL setting to enable bot to automatically restart bot on crash (`true` or `false`)                                                                                                                                                                                          |
+| `debug_mode`                 | Enables verbose logging (`true` or `false`)                                                                                                                                                                                                                                              |
 
 ### Instagram Settings
 | Key                              | Description                                                                                                                                                 |
