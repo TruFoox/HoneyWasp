@@ -40,6 +40,8 @@
 
 # About The Project
 
+**First of all, this project is not vibecoded like other similar programs. I have a love for designing automation, and I take great pride in my work. I strive to continuously improve this program, and it will be done without vibecoding.**
+
 This is a simple, lightweight, yet powerful bot for Instagram, YouTube, TikTok, and soon, more! You can automatically post media of your choice, or you can have the bot automatically take an image off reddit to post using D3vd's [Meme API](https://github.com/D3vd/Meme_Api)!
 
 The bot also has a [WebUI](https://trufoox.github.io/HoneyWasp-WebUI/), accessible from any browser on computers running HoneyWasp locally, which is currently a work in progress. All versions, starting at v5.2, will support the WebUI when it fully releases.
@@ -425,6 +427,8 @@ If you have suggestions, feel free to [open an issue](https://github.com/TruFoox
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
+**If I suspect you are vibecoding, your request will be rejected. I may implement your change myself manually, but vibecoding will not be tolerated. AI-assisted coding is fine, but simply feeding the codebase to an AI and asking for a change is not programming.**
+
 
 ## Author
 
@@ -433,10 +437,10 @@ If you have suggestions, feel free to [open an issue](https://github.com/TruFoox
 ## Acknowledgements
 
 * **[JDA](https://github.com/DV8FromTheWorld/JDA)** - Java Discord API used to communicate with Discord
-* **[org.json](https://github.com/stleary/JSON-java)** - JSON parsing library for API calls and config handling
 * **[Discord Webhooks](https://github.com/MinnDevelopment/Discord-Webhooks)** - For sending messages via Discord webhooks
-* **[JavaCV](https://github.com/bytedeco/javacv)** - Java wrapper for OpenCV, used to convert photos to video
-* **[Jackson](https://github.com/FasterXML/jackson-databind)** - JSON serialization/deserialization library for configs and API calls
-* **[MemeAPI](https://github.com/D3vd/Meme_Api)** - Utilized to automatically grab images from Reddit when `auto_post_mode` enabled
+* **[org.json](https://github.com/stleary/JSON-java)** - JSON library used for API calls
+* **[Jackson](https://github.com/FasterXML/jackson-databind)** - Used for config handling
 * **[0x0](https://0x0.st)** - Used to temporarily store videos for the bot to then send the URL to Instagram
 * **[JLine](https://github.com/jline/jline3)** - Used to allow command inputs directly into the console
+* **[Playwright](https://github.com/microsoft/playwright-java)** - Used to interface with chrome over CDP for scraping TikTok when 
+* **[MemeAPI](https://github.com/D3vd/Meme_Api)** - Used to scrape Reddit, so it doesnt need to be done on-device like TikTok
