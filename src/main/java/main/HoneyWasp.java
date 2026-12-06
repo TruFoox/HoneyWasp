@@ -40,7 +40,7 @@ public class HoneyWasp extends ListenerAdapter {
     );
     static final String iconURL = "https://i.postimg.cc/gjqQ4CyJ/Untitled248-20250527215650.jpg"; // Logo sent along with Discord command responses (I should prob make this local on github)
 
-    public static float currentVersion = 6.2f; // Current version number
+    public static float currentVersion = 6.15f; // Current version number
 
     public static Map<String, Services> runningServices = new HashMap<>();
     public static Services bot = null;

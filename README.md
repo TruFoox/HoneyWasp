@@ -40,7 +40,7 @@
 
 # About The Project
 
-**First of all, this project is not vibecoded like other similar programs. I have a love for designing automation, and I take great pride in my work. I strive to continuously improve this program, and it will be done without vibecoding.**
+**First of all, this project is not vibecoded, unlike other similar programs. I have a love for designing automation, and I take great pride in my work. I strive to continuously improve this program, and it will be done without vibecoding.**
 
 This is a simple, lightweight, yet powerful bot for Instagram, YouTube, TikTok, and soon, more! You can automatically post media of your choice, or you can have the bot automatically take an image off reddit to post using D3vd's [Meme API](https://github.com/D3vd/Meme_Api)!
 
@@ -87,7 +87,7 @@ There are two methods for using HoneyWasp with Discord:
 1. Webhook (Allows remote viewing of console output & logging)
 2. Discord bot (Allows remote command usage)
 
-HoneyWasp works best when you do both at the same time but a Webhook is recommended at the bare minimum for remote viewing of console outputs.
+HoneyWasp works best when you do both at the same time, but a Webhook is recommended at the bare minimum for remote viewing of console outputs.
 ### Prerequisites
 
 - A Discord account

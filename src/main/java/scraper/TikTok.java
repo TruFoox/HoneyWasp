@@ -117,6 +117,7 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                         }
                     }
 
+                    List<Map<String, String>> allVideosFound = new ArrayList<>(), videosFound; // All videos ever scraped while scrolling this attempt and all videos found during this immediate scroll down
                     while (usableTikTokVideos.isEmpty()) { // Keep scrolling down until we find something new
 
                         // Extract all currently loaded video URLs and captions. Gonna be real this json is AI generated
@@ -134,16 +135,29 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                         Type type = new TypeToken<List<Map<String, String>>>() {
                         }.getType();
 
-                        List<Map<String, String>> foundVideos = new Gson().fromJson(json, type);
+                        videosFound = new Gson().fromJson(json, type);
 
-                        if (foundVideos.size() < 6) { // Check to ensure there is an acceptable amount of videos (6 videos appear per row on TikTok so 1 row minimum)
-                            Output.webhookPrint(service, "[LOG]#" + chosenHashtag + " did not load enough media (" + foundVideos.size() + " videos). Skipping attempt...", Output.RED);
+                        if (videosFound == null) {
+                            Output.webhookPrint(service, "[LOG]Something went wrong when attempting to locate videos while scraping #" + chosenHashtag + ". Quitting...", Output.RED);
+
+                            return "fatal";
+                        }
+
+                        int previousAllVideosFoundSize = allVideosFound.size(); // A mouthful
+
+                        for (Map<String, String> video : videosFound) { // Only adds videos to list of all collected during this attempt if it isn't already there
+                            if (!allVideosFound.contains(video)) {
+                                allVideosFound.add(video);
+                            }
+                        }
+
+                        if (allVideosFound.size() == previousAllVideosFoundSize) { // Check if anything new appeared, if not there's nothing more to find and we must wait (Prevents infinite loop of scrolling)
+                            Output.webhookPrint(service, "[LOG]All videos in #" + chosenHashtag + " has already been used, or additional videos failed to load. Skipping attempt...", Output.RED);
                             return "skip";
                         }
 
-                        int duplicatesFound = 0;
                         // Add newly discovered videos
-                        for (Map<String, String> video : foundVideos) {
+                        for (Map<String, String> video : videosFound) { // Hypothetically this and the earlier check to see if anything new appeared could be combined but im too lazy to do that rn
                             String videoURL = video.get("url");
 
                             if (videoURL == null || !collectedURLs.add(videoURL)) {
@@ -158,12 +172,13 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                             if (!service.DUPLICATES_ALLOWED) {
                                 long currentTime = System.currentTimeMillis();
                                 long expirationTime = service.HOURS_BEFORE_DUPLICATES_REMOVED * 3600000L;
+
                                 for (String[] row : service.usedURLs) {
                                     if (row[0].equalsIgnoreCase(videoURL)) {
                                         long savedTime = Long.parseLong(row[1]);
+
                                         if (service.HOURS_BEFORE_DUPLICATES_REMOVED == 0 || savedTime == 0 || savedTime + expirationTime > currentTime) {
                                             throwOutThisPost = true;
-                                            duplicatesFound++;
                                             break;
                                         }
                                     }
@@ -175,7 +190,7 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                             }
                         }
 
-                        Output.debugPrint(service, "Videos collected: " + usableTikTokVideos.size() + " (" + duplicatesFound + " duplicates ignored)");
+                        Output.debugPrint(service, "Videos collected: " + usableTikTokVideos.size() + " (" + (allVideosFound.size() - usableTikTokVideos.size()) + " duplicates ignored)");
 
 
                         // Scroll to the bottom
