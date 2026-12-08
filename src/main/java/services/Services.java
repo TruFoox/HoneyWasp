@@ -40,7 +40,7 @@ public abstract class Services extends Thread {
     // Empty global/commonly used variables
     public java.util.List<String[]> usedURLs = new ArrayList<>();
     public String chosenSource, mediaURL, postURL, caption, fileDir, response, postID;
-    public boolean tempDisableCaption, run = true, use0x0 = false, sleeping = false;
+    public boolean tempDisableCaption, run = true, use0x0 = false, sleeping = false, tempUseReddit = false;
     public int randIndex, countAttempts, connectionDropWait, postAttempts, uploadAttemptTimeout, timesRestarted = 0, totalAttempts = 0;
     public File[] media, audio;
     public String[] proxy;
@@ -121,7 +121,8 @@ public abstract class Services extends Thread {
 
                     /* Fetch media */
                     if (AUTO_POST_MODE) {
-                        mediaURL = Fetch.fetchURL(this);
+                        mediaURL = Fetch.fetchURL(this); // Fetch media URL from whatever service
+
                         switch (mediaURL) { // Handle failures
                             case "retry": // Soft fail (retry)
                                 Sleep.milliseconds(this, 1000); // Sleep 1s to prevent spam
@@ -140,7 +141,7 @@ public abstract class Services extends Thread {
                         Output.debugPrint(this, "Successfully fetched URL " + mediaURL);
 
                         /* If format is video & didn't scrape it from TikTok (such that it's already a video), convert image to video */
-                        if (VIDEO_MODE && !HoneyWasp.SCRAPE_TIKTOK) {
+                        if (VIDEO_MODE && (!HoneyWasp.SCRAPE_TIKTOK || tempUseReddit)) {
                             BufferedImage image; // Holds image data
 
                             Output.debugPrint(this, "Attempting to retrieve image data");
@@ -166,7 +167,7 @@ public abstract class Services extends Thread {
                             if (!run) break;
 
                             /* Select mp4 for audio if audio enabled */
-                            String audioDir = null; // Default value
+                            String audioDir = null;
 
                             if (AUDIO_ENABLED) {
                                 Output.debugPrint(this, "Attempting to select audio file for use");
@@ -276,7 +277,7 @@ public abstract class Services extends Thread {
                             break;
                         } else if (postSuccess == 1) {
                             if (AUTO_POST_MODE) {
-                                if (SCRAPE_TIKTOK) {
+                                if (SCRAPE_TIKTOK && !tempUseReddit) {
                                     Output.webhookPrint(this, postURL.replace("www.","") + " from #" + chosenSource + " posted successfully - x" + countAttempts + " attempt(s)", Output.GREEN);
                                 } else {
                                     Output.webhookPrint(this, postURL + " from r/" + chosenSource + " posted successfully - x" + countAttempts + " attempt(s)", Output.GREEN);
@@ -290,10 +291,12 @@ public abstract class Services extends Thread {
 
                             System.gc(); // Suggest garbage collection
 
+                            tempUseReddit = false;
                             if (run) {Sleep.milliseconds(this, SLEEPTIME);} // Sleep if /stop not used
 
                             countAttempts = 0; // Reset count attempt
 
+                            continue; // Not really needed but skips the 1.5s sleep time
                         } else if (postSuccess == 0) {
                             Output.debugPrint(this, "[LOG]Failed to publish");
                         } else {break;}

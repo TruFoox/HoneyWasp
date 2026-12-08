@@ -40,7 +40,7 @@
 
 # About The Project
 
-**First of all, this project is not vibecoded, unlike other similar programs. I have a love for designing automation, and I take great pride in my work. I strive to continuously improve this program, and it will be done without vibecoding.**
+**First of all, this project is not vibecoded, unlike other similar programs. I have a love for designing automation, and I take pride in my work. I strive to continuously improve this program, and I hope you get some use out of it :)**
 
 This is a simple, lightweight, yet powerful bot for Instagram, YouTube, TikTok, and soon, more! You can automatically post media of your choice, or you can have the bot automatically take an image off reddit to post using D3vd's [Meme API](https://github.com/D3vd/Meme_Api)!
 
