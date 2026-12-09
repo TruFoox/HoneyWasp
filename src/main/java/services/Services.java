@@ -178,8 +178,10 @@ public abstract class Services extends Thread {
                             if (AUDIO_ENABLED) {
                                 Output.debugPrint(this, "Attempting to select audio file for use");
 
-                                randIndex = rand.nextInt(audio.length); // Select random audio file
-                                audioDir = String.valueOf(audio[randIndex]);
+                                try {
+                                    randIndex = rand.nextInt(audio.length); // Select random audio file
+                                    audioDir = String.valueOf(audio[randIndex]);
+                                } catch (NullPointerException _) {} // If no audio supplied, no audio gets added anyway
                             }
 
                             Output.print(this, "Converting image to video...", Output.YELLOW, true);
