@@ -29,11 +29,17 @@ public abstract class Fetch {
                             Output.webhookPrint(service, "[NOTIFY]Failed to post with TikTok " + maxAttempts + " times." +
                                 "\n\tReverting all services to legacy scrape mode (Reddit scraping)");
                         }
+
+                        service.refreshManualMedia();// Fetch audio files
+
                         HoneyWasp.SCRAPE_TIKTOK = false;
                     } else {
                         Output.webhookPrint(service, "Failed to post with TikTok. Temporarily posting from Reddit. Will try with TikTok " + maxAttempts +" more times");
+
+                        service.refreshManualMedia();// Fetch audio files
+
+                        service.tempUseReddit = true;
                     }
-                    service.tempUseReddit = true;
                     return Reddit.fetch(service, service.chosenSource);
                 } else { // If fatal error just exit
                     return "quit";

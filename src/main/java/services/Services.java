@@ -76,7 +76,7 @@ public abstract class Services extends Thread {
             run = true;
             countAttempts = 0;
             try {
-                if (HoneyWasp.SCRAPE_TIKTOK && AUTO_POST_MODE) {VIDEO_MODE = true;} // If TikTok scraping is enabled, only videos are returned, so override whatever video_mode is
+                if (SCRAPE_TIKTOK && AUTO_POST_MODE) {VIDEO_MODE = true;} // If TikTok scraping is enabled, only videos are returned, so override whatever video_mode is
 
                 if (this instanceof HasRefreshToken) {  // Check if current instance contains fetchRefreshToken and run it if it does (Quit if failed)
                     Output.debugPrint(this, "Testing if refresh_token is empty");
@@ -87,7 +87,13 @@ public abstract class Services extends Thread {
                     }
                 }
 
-                if (!getMediaSource()) {break;} // Fetch media source (Quit if failed)
+                Output.debugPrint(this, "Reading automatic cache");
+                usedURLs = Cache.readCache(this, Paths.get(".", "cache", name.toLowerCase(), "cache.txt"), ",");
+                if (usedURLs == null) {
+                    Output.webhookPrint(this, "Failed to read cache", Output.RED);
+                }
+
+                if (!refreshManualMedia()) {break;} // Fetch media source (Quit if failed)
 
                 Cache.autoClear(this); // Scan cache for posts whose duplicate check has expired
 
@@ -141,7 +147,7 @@ public abstract class Services extends Thread {
                         Output.debugPrint(this, "Successfully fetched URL " + mediaURL);
 
                         /* If format is video & didn't scrape it from TikTok (such that it's already a video), convert image to video */
-                        if (VIDEO_MODE && (!HoneyWasp.SCRAPE_TIKTOK || tempUseReddit)) {
+                        if (VIDEO_MODE && (!SCRAPE_TIKTOK || tempUseReddit)) {
                             BufferedImage image; // Holds image data
 
                             Output.debugPrint(this, "Attempting to retrieve image data");
@@ -337,14 +343,9 @@ public abstract class Services extends Thread {
     }
 
     // Get media location (based on POSTMODE & selected media format)
-    boolean getMediaSource() {
+    public boolean refreshManualMedia() {
         try {
-            if (AUTO_POST_MODE) {
-                Output.debugPrint(this, "Reading automatic cache");
-                usedURLs = Cache.readCache(this, Paths.get(".", "cache", name.toLowerCase(), "cache.txt"), ","); // Generate filepath "./cache/[name]/cache.txt" for given OS & read file
-                if (usedURLs == null) {return false;}
-
-            } else { // Log manual media
+            if (!AUTO_POST_MODE)  { // Log manual media
                 String format = (VIDEO_MODE) ? "videos" : "images";
                 File directory = Paths.get(".", format).toFile(); // Generate filepath "./{Format}"
                 Output.debugPrint(this, "Media source set to " + directory);
@@ -368,7 +369,7 @@ public abstract class Services extends Thread {
             }
 
             // Get audio
-            if (AUDIO_ENABLED && VIDEO_MODE && !SCRAPE_TIKTOK) {
+            if (AUDIO_ENABLED && VIDEO_MODE && (!SCRAPE_TIKTOK || tempUseReddit)) {
                 File directory = Paths.get(".", "audio").toFile(); // Generate filepath "./audio"
                 Output.debugPrint(this, "Audio source set to " + directory);
 
