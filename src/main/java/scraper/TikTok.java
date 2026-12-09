@@ -95,16 +95,15 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                         }
 
                         page = browser.contexts().get(0).pages().get(0);
-                        page.waitForTimeout(5000);
                     } catch (Exception e) {
                         Output.webhookPrint(service, "[LOG]Failed to manage chrome" +
                                 "\n\tReason: " + e.getMessage(), Output.RED);
                         return "fail";
                     }
 
-                    // Wait up to 15 seconds for at least one video link to appear
+                    // Wait up to 30 seconds for at least one video link to appear
                     try {
-                        page.locator("a[href*='/video/']").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(15000));
+                        page.locator("a[href*='/video/']").first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(30000));
                     } catch (PlaywrightException e) {
                         if (page.getByText("Couldn't find this hashtag").isVisible()) {
                             Output.webhookPrint(service, "The TikTok hashtag #" + chosenHashtag + " doesnt exist. Remove it from your config. Quitting...", Output.RED);
