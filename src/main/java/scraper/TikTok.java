@@ -44,62 +44,107 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
                 Process chrome = null;
                 Browser browser = null;
                 Page page = null;
+                List<String> browserLocations = null;
                 try {
-                    playwright = Playwright.create();
-                    try {
-                        if (chromium_path == null) { // Run if path isnt known
-                            chromium_path = getChromiumPath();
-                            if (chromium_path.isBlank()) {
-                                throw new Exception("You dont have Edge or Chrome installed");
+                    browserLocationLoop:
+                    do { // Loops through all located browsers until one is found if it hasn't already
+                        if (playwright != null) {playwright.close();}
+                        playwright = Playwright.create();
+
+                        if (browserLocations == null || browserLocations.isEmpty()) { // Run if we don't know any browsers
+
+                            Map<String, String> browsers = findBrowser.getBrowserPaths();
+                            browserLocations = new ArrayList<>(browsers.values());
+
+                            if (browserLocations.isEmpty()) {
+                                throw new Exception("You dont have a known chromium browser installed");
                             }
 
-                            Output.debugPrint(service, "Chromium path: " + chromium_path);
+                            String listOfBrowsers = "";
+                            for (String browserName : browsers.keySet()) {
+                                listOfBrowsers = listOfBrowsers.concat(browserName + "\n");
+                            }
+
+
+                            Output.debugPrint(service, browsers.size() + " compatible browser(s) found. A list of them can be found below:" +
+                                    "\n" + listOfBrowsers);
                         }
 
-                        chrome = new ProcessBuilder(chromium_path, // Open chrome such that i can remotely control it with playwright (The bundled browsers seem to be flagged easily by tiktok, probably because it's stripped down)
-                                "--remote-debugging-port=9222",
-                                "--user-data-dir=" + Paths.get("cache/tiktok-scraper-data").toAbsolutePath(), // Tiktok NEEDS user data
-                                "--no-first-run",
-                                "--no-default-browser-check",
-                                "https://www.tiktok.com/tag/" + chosenHashtag
-                        ).start();
-                    } catch (Exception e) {
-                        Output.webhookPrint(service, "[LOG]Failed to open chrome" +
-                                "\n\tReason: " + e.getMessage(), Output.RED);
+                        if (chromium_path == null) {
+                            chromium_path = browserLocations.getFirst();
+                            Output.debugPrint(service, "Trying w/ browser: " + chromium_path);
+                        }
 
-                        chromium_path = null; // Force it to attempt to relocate chrome next time
+                        try {
+                            chrome = new ProcessBuilder(chromium_path, // Open chrome such that i can remotely control it with playwright (The bundled browsers seem to be flagged easily by tiktok, probably because it's stripped down)
+                                    "--remote-debugging-port=9222",
+                                    "--user-data-dir=" + Paths.get("cache/tiktok-scraper-data").toAbsolutePath(), // Tiktok NEEDS user data
+                                    "--no-first-run",
+                                    "--no-default-browser-check",
+                                    "https://www.tiktok.com/tag/" + chosenHashtag
+                            ).start();
+                        } catch (Exception e) {
+                            Output.webhookPrint(service, "[LOG]Failed to open browser" +
+                                    "\n\tReason: " + e.getMessage(), Output.RED);
 
-                        return "fail";
-                    }
+                            browserLocations.removeFirst();
+                            chromium_path = null; // Force it to attempt to relocate browser next time
 
-                    try {
+                            if (browserLocations.isEmpty()) {
+                                return "fail";
+                            } else {
+                                continue;
+                            }
+                        }
 
-                        for (int i = 0; i < 30; i++) {
-                            try {
-                                if (!chrome.isAlive()) {
-                                    Output.webhookPrint(service, "[LOG]Chrome exited with code: " + chrome.exitValue(), Output.RED);
-                                    return "fail";
+                        try {
+
+                            for (int i = 0; i < 30; i++) {
+                                try {
+                                    if (!chrome.isAlive()) {
+                                        Output.webhookPrint(service, "[LOG]Browser exited with code: " + chrome.exitValue(), Output.RED);
+                                        browserLocations.removeFirst();
+                                        chromium_path = null;
+
+                                        if (browserLocations.isEmpty()) {
+                                            return "fail";
+                                        } else {
+                                            continue browserLocationLoop;
+                                        }
+                                    }
+
+                                    browser = playwright.chromium().connectOverCDP("http://127.0.0.1:9222");
+                                    break;
+
+                                } catch (Exception _) {
+                                    Thread.sleep(1000);
                                 }
+                            }
 
-                                browser = playwright.chromium().connectOverCDP("http://127.0.0.1:9222");
-                                break;
+                            if (browser == null) {
+                                Output.webhookPrint(service, "[LOG]Browser failed to open in time");
+                                browserLocations.removeFirst();
+                                chromium_path = null; // Force it to attempt to relocate chrome next time
 
-                            } catch (Exception _) {
-                                Thread.sleep(1000);
+                                if (browserLocations.isEmpty()) {
+                                    return "fail";
+                                } else {
+                                    continue;
+                                }
+                            }
+
+                            page = browser.contexts().get(0).pages().get(0);
+                        } catch (Exception e) {
+                            Output.webhookPrint(service, "[LOG]Browser to manage chrome" +
+                                    "\n\tReason: " + e.getMessage(), Output.RED);
+                            browserLocations.removeFirst();
+                            chromium_path = null; // Force it to attempt to relocate chrome next time
+
+                            if (browserLocations.isEmpty()) {
+                                return "fail";
                             }
                         }
-
-                        if (browser == null) {
-                            Output.webhookPrint(service, "[LOG]Chrome failed to open in time");
-                            return "fail";
-                        }
-
-                        page = browser.contexts().get(0).pages().get(0);
-                    } catch (Exception e) {
-                        Output.webhookPrint(service, "[LOG]Failed to manage chrome" +
-                                "\n\tReason: " + e.getMessage(), Output.RED);
-                        return "fail";
-                    }
+                    } while (chromium_path == null);
 
                     // Wait up to 30 seconds for at least one video link to appear
                     try {
@@ -351,68 +396,4 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
             return "fail"; // Fat failure
         }
     }
-
-
-    private static String getChromiumPath() { // Admittedly this function is AI generated because this is extremely tedious and I dont want to do it
-        String os = System.getProperty("os.name").toLowerCase();
-        List<Path> candidates = new ArrayList<>();
-        if (os.contains("win")) {
-            // Check Windows Registry for Chrome and Edge
-            for (String browser : List.of("chrome.exe", "msedge.exe")) {
-                for (String key : List.of("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + browser, "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + browser)) {
-                    try {
-                        Process p = new ProcessBuilder("reg", "query", key, "/ve").redirectErrorStream(true).start();
-                        String output = new String(p.getInputStream().readAllBytes());
-                        p.waitFor();
-                        Matcher m = Pattern.compile("(?im)^\\s*\\(Default\\)\\s+REG_SZ\\s+(.+?)\\s*$").matcher(output);
-                        if (m.find()) {
-                            candidates.add(Path.of(m.group(1).trim()));
-                        }
-                    } catch (Exception ignored) {}
-                }
-            }
-            // Common Windows installation locations
-            for (String variable : List.of("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")) {
-                String directory = System.getenv(variable);
-                if (directory != null) {
-                    Path base = Path.of(directory);
-                    candidates.add(base.resolve("Google/Chrome/Application/chrome.exe"));
-                    candidates.add(base.resolve("Microsoft/Edge/Application/msedge.exe"));
-                }
-            }
-        } else if (os.contains("linux")) {
-            // Search PATH for installed browsers
-            for (String name : List.of("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "microsoft-edge-stable", "microsoft-edge-beta", "microsoft-edge-dev")) {
-                try {
-                    Process p = new ProcessBuilder("which", name).start();
-                    String output = new String(p.getInputStream().readAllBytes()).trim();
-                    p.waitFor();
-                    if (p.exitValue() == 0 && !output.isEmpty()) {
-                        candidates.add(Path.of(output));
-                    }
-                } catch (Exception _) {}
-            }
-            // Common Linux installation locations
-            candidates.addAll(List.of(Path.of("/usr/bin/google-chrome"), Path.of("/usr/bin/google-chrome-stable"), Path.of("/usr/bin/chromium"), Path.of("/usr/bin/chromium-browser"), Path.of("/snap/bin/chromium"), Path.of("/usr/bin/microsoft-edge"), Path.of("/usr/bin/microsoft-edge-stable")));
-        } else if (os.contains("mac")) {
-            // Chrome
-            candidates.add(Path.of("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"));
-            candidates.add(Path.of(System.getProperty("user.home"), "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"));
-            // Edge
-            candidates.add(Path.of("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"));
-            candidates.add(Path.of(System.getProperty("user.home"), "Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"));
-        } else {
-            throw new UnsupportedOperationException("Unsupported OS: " + os);
-        }
-        for (Path path : candidates) {
-            if (Files.isRegularFile(path) && (os.contains("win") || Files.isExecutable(path))) {
-                return path.toAbsolutePath().toString();
-            }
-        }
-        Output.webhookPrint(null, "Google Chrome / Microsoft Edge could not be located", Output.RED);
-
-        HoneyWasp.SCRAPE_TIKTOK = false;
-        return "";
-    }
-
 }
