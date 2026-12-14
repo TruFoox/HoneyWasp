@@ -155,7 +155,7 @@ public abstract class Services extends Thread {
                                 image = ImageIO.read(new File(fileDir)); // Retrieve media data
 
                             } catch (javax.imageio.IIOException e) { // Corrupt image (or similar)
-                                Output.webhookPrint(this, "Image appears to be in an unhandleable format. Trying again, and marking this URL as invalid..." +
+                                Output.webhookPrint(this, "[LOG]Image appears to be in an unhandleable format. Trying again, and marking this URL as invalid..." +
                                         "\n\tError message: " + e, Output.RED);
 
                                 // Blacklist image URL permanently, as it is likely corrupted
@@ -299,7 +299,8 @@ public abstract class Services extends Thread {
 
                             System.gc(); // Suggest garbage collection
 
-                            tempUseReddit = false;
+                            tempUseReddit = false; // If bot was using Reddit temporarily, revert back to TikTok scraping
+
                             if (run) {Sleep.milliseconds(this, SLEEPTIME);} // Sleep if /stop not used
 
                             countAttempts = 0; // Reset count attempt
@@ -347,7 +348,8 @@ public abstract class Services extends Thread {
     // Get media location (based on POSTMODE & selected media format)
     public boolean refreshManualMedia() {
         try {
-            if (!AUTO_POST_MODE)  { // Log manual media
+            // Get images/videos
+            if (!AUTO_POST_MODE)  {
                 String format = (VIDEO_MODE) ? "videos" : "images";
                 File directory = Paths.get(".", format).toFile(); // Generate filepath "./{Format}"
                 Output.debugPrint(this, "Media source set to " + directory);

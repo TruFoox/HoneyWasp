@@ -8,7 +8,6 @@ public abstract class Fetch {
     static int timesFailed = 0;
     public static String fetchURL(Services service) {
         try {
-
             service.randIndex = Services.rand.nextInt(service.MEDIA_SOURCES.size()); // Generate random subreddit index
 
             service.chosenSource = service.MEDIA_SOURCES.get(service.randIndex).replace("r/","").replace("#","");
@@ -24,21 +23,18 @@ public abstract class Fetch {
                     timesFailed++;
                     int maxAttempts = service.ATTEMPTS_BEFORE_TIMEOUT / 5;
                     if (timesFailed > maxAttempts) {
-                        // Only runs for first service that reaches failure point
-                        if (HoneyWasp.SCRAPE_TIKTOK) {
+                        if (HoneyWasp.SCRAPE_TIKTOK) { // Seems redundant but its so only runs for first service that reaches failure point
                             Output.webhookPrint(service, "[NOTIFY]Failed to post with TikTok " + maxAttempts + " times." +
                                 "\n\tReverting all services to legacy scrape mode (Reddit scraping)");
                         }
 
-                        service.refreshManualMedia();// Fetch audio files
-
                         HoneyWasp.SCRAPE_TIKTOK = false;
-                    } else {
-                        Output.webhookPrint(service, "Failed to post with TikTok. Temporarily posting from Reddit. Will try with TikTok " + maxAttempts +" more times");
-
                         service.refreshManualMedia();// Fetch audio files
+                    } else {
+                        Output.webhookPrint(service, "Failed to post with TikTok. Temporarily posting from Reddit. Will try with TikTok " + maxAttempts +" more times", Output.RED);
 
                         service.tempUseReddit = true;
+                        service.refreshManualMedia();// Fetch audio files
                     }
                     return Reddit.fetch(service, service.chosenSource);
                 } else { // If fatal error just exit

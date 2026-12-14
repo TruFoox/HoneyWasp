@@ -34,9 +34,7 @@ public class Output { // Uses JLine to output in Command.java
 
     public static synchronized void webhookPrint(Services service, String message, String color, boolean useTimestamp) {
         try {
-
             String shortName;
-
             if (service == null) {
                 shortName ="[SYS] ";
             } else {
@@ -50,7 +48,7 @@ public class Output { // Uses JLine to output in Command.java
 
             if (message.contains("[LOG]")) {
                 message = message.replace("[LOG]", "");
-                Logger.log(service, message);
+                Logger.log(service, shortName + message);
             }
 
             String consoleMessage;
@@ -90,16 +88,15 @@ public class Output { // Uses JLine to output in Command.java
     }
     public static synchronized void print(Services service, String message, String color, boolean overwriteThisLine, boolean useTimestamp) {
         String shortName;
-
-        if (message.contains("[LOG]")) {
-            message = message.replace("[LOG]", "");
-            Logger.log(service, message);
-        }
-
         if (service == null) {
             shortName = "[SYS] ";
         } else {
             shortName = "[" + service.shortName + "] ";
+        }
+
+        if (message.contains("[LOG]")) {
+            message = message.replace("[LOG]", "");
+            Logger.log(service, shortName + message);
         }
 
         String prefix = "     [" + DateTime.time() + "] - ";
@@ -129,19 +126,19 @@ public class Output { // Uses JLine to output in Command.java
         }
     }
     public static synchronized void  debugPrint(Services service, String message) {
-        if (message.contains("[LOG]")) {
+        String shortName;
+        if (service == null) {
+            shortName = "[SYS] ";
+        } else {
+            shortName = "[" + service.shortName + "] ";
+        }
+
+        if (message.contains("[LOG]")) { // Must still log without debug mode
             message = message.replace("[LOG]", "");
-            Logger.log(service, message);
+            Logger.log(service, shortName + message);
         }
 
         if (HoneyWasp.DEBUG_MODE) { // Only print if DEBUG_MODE mode is enabled
-            String shortName;
-
-            if (service == null) {
-                shortName = "[SYS] ";
-            } else {
-                shortName = "[" + service.shortName + "] ";
-            }
 
             // Replaces /t with spacing required to line up with previous outputs
             String prefix = "     [" + DateTime.time() + "] - ";

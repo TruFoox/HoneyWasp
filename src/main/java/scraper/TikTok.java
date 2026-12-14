@@ -337,7 +337,7 @@ public class TikTok { // Heavily used https://github.com/n-ochs/tt-proxy as an e
 
                     return mediaUrl; // Finish
                 } else {
-                    Output.webhookPrint(service, "[LOG]Failed to download video from TikTok (Error code" + videoResponse.statusCode() + "). Retrying with different post..." +
+                    Output.webhookPrint(service, "[LOG]Failed to download video from TikTok (Error code " + videoResponse.statusCode() + "). Retrying with different post..." +
                             "\n\tResponse: " + new String(videoResponse.body(), StandardCharsets.UTF_8));
                     service.countAttempts++;
                 }
