@@ -118,6 +118,9 @@ public class Instagram extends Services {
                 return upload();
             } if (response.contains("Only photo or video") && HTTPSend.HTTPCode.get() == 400) { // Instagram failed to fetch the image for reasons out of my control. The error message is misleading
                 Output.webhookPrint(this, "[LOG]Upload step failed because Instagram rejected the URL. Trying again... ", Output.RED);
+            } if (response.contains("ProcessingFailedError") && HTTPSend.HTTPCode.get() == 400) {
+                Output.webhookPrint(this, "[LOG]Upload step failed. Instagram may be having an outage. Skipping attempt...", Output.RED);
+                Sleep.milliseconds(this, SLEEPTIME);
             } else {
                 Output.webhookPrint(this, "[LOG]Upload step failed! Trying again, and marking this URL as invalid... HTTP code: " + HTTPSend.HTTPCode.get() +
                         "\n\tError message: " + response, Output.RED);
